@@ -1178,6 +1178,13 @@
       }
     }
 
+    // Sync final nwHistory snapshot after Majority Tycoon bonuses are added
+    for (const p of state.players) {
+      if (p.nwHistory.length > 0) {
+        p.nwHistory[p.nwHistory.length - 1] = getNetWorth(state, p);
+      }
+    }
+
     const rankings = state.players
       .map((p) => ({
         id: p.id,

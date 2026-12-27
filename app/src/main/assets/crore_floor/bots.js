@@ -63,8 +63,11 @@
 
       if (card.action === "PROMOTER_RIGHTS" && view.turnIndex >= 1) {
         const tgt = E.COMPANIES
-          .map((c) => ({ t: c.ticker, roi: intel[c.ticker] / Math.max(5, view.prices[c.ticker]) }))
-          .filter((x) => me.shares[x.t] >= 2000 && view.pools[x.t] >= 500 && intel[x.t] >= 0)
+          .map((c) => {
+            const half = Math.max(5, E.roundTo5(view.prices[c.ticker] * 0.5));
+            return { t: c.ticker, half, roi: intel[c.ticker] / Math.max(5, view.prices[c.ticker]) };
+          })
+          .filter((x) => me.shares[x.t] >= 1000 && view.pools[x.t] >= 500 && me.cash >= x.half * 500 && intel[x.t] >= 0)
           .sort((a, b) => b.roi - a.roi)[0];
         if (tgt) return { type: "PLAY_CARD", cardId: card.id, ticker: tgt.t };
       }
