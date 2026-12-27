@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E14" />
+  <title>DALAL STREET</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="top-left">
+        <div class="brand-mark">
+          <span class="brand-dot"></span>
+          <span>DALAL STREET</span>
+        </div>
+        <button id="pill-round" class="pill pill-round" title="Match Progress">
+          <span class="dot-live"></span>
+          <span id="round-text">RND 1/10 · T1/3</span>
+        </button>
+        <div id="turn-chain" class="turn-chain" aria-label="Turn order"></div>
+      </div>
+      <div class="top-right">
+        <button id="btn-speed" class="pill" title="Bot Speed">1×</button>
+        <button id="btn-sound" class="pill icon-only" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-rules" class="pill icon-only" title="Quick Rules" aria-label="Quick Rules">?</button>
+        <button id="btn-chat" class="pill" title="Table Chat">
+          <span>CHAT</span>
+          <span id="chat-unread" class="unread-dot hidden">0</span>
+        </button>
+        <button id="btn-tape" class="pill" title="Live Floor Tape">
+          <span>TAPE</span>
+          <span id="tape-count" class="unread-dot hidden">0</span>
+        </button>
+        <button id="btn-menu" class="pill icon-only" title="Menu &amp; QA Lab" aria-label="Menu">⚙</button>
+      </div>
+    </header>
+
+    <!-- Top Live Market Strip (6 Companies) -->
+    <section id="market-strip" class="market-strip" aria-label="Live Stock Prices"></section>
+
+    <!-- Thin Ticker Ribbon -->
+    <div id="ticker-ribbon" class="ticker-ribbon">
+      <div id="ticker-news" class="ticker-news"><span class="lbl">NEWS:</span>Waiting for opening bell...</div>
+      <div id="ticker-last" class="ticker-last"></div>
+      <div id="ticker-index" class="ticker-index">INDEX <strong>₹350</strong></div>
+    </div>
+
+    <!-- Center Round 6-Player Trading Table -->
+    <main class="arena">
+      <div id="round-table" class="round-table">
+        <div class="table-ring-inner"></div>
+        <svg id="table-spokes" class="table-spokes" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <button id="bell-hub" class="bell-hub" title="Current Market News &amp; Status">
+          <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="bell-label" class="bell-label">BELL</span>
+          <span id="bell-stamp" class="bell-stamp">OPEN</span>
+        </button>
+
+        <div id="seats-layer"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Hand Cockpit -->
+    <footer class="hand-dock">
+      <div class="dock-left">
+        <div id="coach-pill" class="coach-pill hidden">
+          <span id="coach-text"></span>
+          <button id="coach-skip" class="coach-skip">Skip</button>
+        </div>
+        <button id="chat-toast" class="chat-toast hidden"></button>
+      </div>
+
+      <div id="hand-fan" class="hand-fan" aria-label="Your secret hand"></div>
+
+      <div class="dock-right">
+        <button id="btn-pass" class="btn-pass">PASS</button>
+        <button id="btn-trade" class="btn-trade">TRADE</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Card Hover/Tap Helper Guide Popover -->
+  <div id="card-helper" class="card-helper hidden" role="tooltip">
+    <div class="ch-head">
+      <span id="ch-title" class="ch-title"></span>
+      <span id="ch-badge" class="ch-badge"></span>
+    </div>
+    <div id="ch-summary" class="ch-summary"></div>
+    <div class="ch-foot">
+      <span id="ch-tip" class="ch-tip"></span>
+      <button id="ch-cta" class="ch-cta hidden"></button>
+    </div>
+    <div id="ch-arrow" class="ch-arrow"></div>
+  </div>
+
+  <!-- Inline Target Selector Bar -->
+  <div id="target-bar" class="target-bar hidden"></div>
+
+  <!-- Single-Slot Right-Edge Slide Drawer (Trade / Chat-Tape / Dossier) -->
+  <aside id="right-drawer" class="drawer hidden" aria-live="polite">
+    <div id="drawer-head" class="drawer-head"></div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <div id="drawer-foot"></div>
+  </aside>
+
+  <!-- Toast Banner -->
+  <div id="toast-msg" class="toast-msg hidden"></div>
+
+  <!-- Lobby Start Modal -->
+  <div id="modal-lobby" class="modal-backdrop">
+    <div class="lobby-card">
+      <div class="lobby-logo">
+        <div>
+          <div class="lobby-title">DALAL STREET</div>
+          <div class="lobby-sub">Start with ₹10 Lakh. Out-bluff the table to ₹1 Crore.</div>
+        </div>
+        <button id="lobby-rules-btn" class="pill">? Rules</button>
+      </div>
+
+      <div>
+        <label class="field-lbl" for="input-name">TRADER NAME</label>
+        <input id="input-name" class="chat-input" style="width:100%; height:36px; border-radius:10px;" maxlength="14" value="You" />
+      </div>
+
+      <div class="lobby-grid">
+        <div>
+          <span class="field-lbl">TABLE SIZE</span>
+          <div class="seg-row">
+            <button class="seg-opt" data-players="4">4P (3 Bots)</button>
+            <button class="seg-opt active" data-players="6">6P (5 Bots)</button>
+          </div>
+        </div>
+        <div>
+          <span class="field-lbl">MATCH LENGTH</span>
+          <div class="seg-row">
+            <button class="seg-opt" data-rounds="6">Blitz (6R)</button>
+            <button class="seg-opt active" data-rounds="10">Classic (10R)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="seg-row">
+        <button id="opt-mania" class="seg-opt active">1.5× Final Round Mania: ON</button>
+        <button id="opt-coach" class="seg-opt active">Round-1 Coach: ON</button>
+      </div>
+
+      <div id="career-strip" class="career-strip"></div>
+
+      <button id="btn-start-match" class="btn-enter">ENTER TRADING FLOOR</button>
+    </div>
+  </div>
+
+  <!-- Generic Center Modal (Veto / Audit Reveal / Closing Bell / Chronicle / Rules / Menu-QA) -->
+  <div id="modal-generic" class="modal-backdrop hidden">
+    <div id="modal-card" class="modal-card">
+      <div class="modal-head">
+        <span id="modal-title" class="modal-title"></span>
+        <button id="modal-close" class="drawer-close">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Classic UMD Scripts (zero CORS errors on file://, WebViewAssetLoader, or Cloudflare!) -->
+  <script src="engine.js"></script>
+  <script src="bots.js"></script>
+  <script src="audio.js"></script>
+  <script src="charts.js"></script>
+  <script src="fx.js"></script>
+  <script src="transport.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
